@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday 0308</title>
+    <style>
+        :root { --flame-size: 1; --opacity: 1; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background-color: #050505; color: white; font-family: 'PingFang SC', 'Helvetica Neue', sans-serif; overflow: hidden; }
+
+        /* 场景通用样式 */
+        .scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 1.5s ease; }
+
+        /* --- 场景1：蜡烛 --- */
+        #candle-scene { z-index: 10; background: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%); }
+        .hint { margin-bottom: 50px; text-align: center; color: #aaa; font-weight: 300; letter-spacing: 2px; }
+        .candle-container { position: relative; width: 50px; height: 160px; background: linear-gradient(to right, #e63946, #ff4d6d, #b22222); border-radius: 6px; box-shadow: 0 0 30px rgba(230, 57, 70, 0.2); }
+        .wick { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 4px; height: 15px; background: #222; border-radius: 2px; }
+        .flame { position: absolute; top: -65px; left: 50%; transform: translateX(-50%) scale(var(--flame-size)); width: 35px; height: 55px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: linear-gradient(white 80%, orange, transparent); box-shadow: 0 0 40px orange, 0 0 80px rgba(255, 165, 0, 0.4); animation: flicker 0.15s infinite alternate; opacity: var(--opacity); }
+        @keyframes flicker { from { transform: translateX(-50%) scale(var(--flame-size)) rotate(-2deg); } to { transform: translateX(-50%) scale(var(--flame-size)) rotate(2deg); } }
+
+        /* --- 场景2：相册轮播 --- */
+        .slide { display: none; background-size: cover; background-position: center; z-index: 5; }
+        .slide.active { display: flex; animation: fadeIn 2s forwards; }
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); }
+        .slide-text { position: relative; z-index: 6; font-size: 1.8rem; font-style: italic; font-weight: 200; letter-spacing: 1px; text-shadow: 0 2px 15px rgba(0,0,0,0.5); opacity: 0; transform: translateY(30px); transition: all 1.5s ease 0.8s; }
+        .active .slide-text { opacity: 1; transform: translateY(0); }
+
+        /* --- 场景3：结尾 --- */
+        #final-scene { display: none; background-color: #000; z-index: 20; text-align: center; padding: 20px; }
+        #final-scene h1 { font-size: 2.5rem; color: #ffb703; margin-bottom: 10px; }
+        #final-scene p { font-size: 1.1rem; line-height: 1.8; color: #eee; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="candle-scene" class="scene">
+        <div class="hint">
+            <p style="font-size: 1.4rem; color: white; margin-bottom: 5px;">2007.03.08</p>
+            <p>长按火苗 许愿并熄灭它</p>
+        </div>
+        <div id="candle">
+            <div class="flame"></div>
+            <div class="candle-container"><div class="wick"></div></div>
+        </div>
+    </div>
+
+    <div class="slide scene" id="slide1" style="background-image: url('photo1.jpg');">
+        <div class="overlay"></div>
+        <div class="slide-text">When you smile...</div>
+    </div>
+
+    <div class="slide scene" id="slide2" style="background-image: url('photo2.jpg');">
+        <div class="overlay"></div>
+        <div class="slide-text">When you walk...</div>
+    </div>
+
+    <div class="slide scene" id="slide3" style="background-image: url('photo3.jpg');">
+        <div class="overlay"></div>
+        <div class="slide-text">The world becomes brighter.</div>
+    </div>
+
+    <div id="final-scene" class="scene">
+        <h1>Happy Birthday!</h1>
+        <p>19岁生日快乐 (2007 - 2026)<br>
+           愿你被世界温柔以待<br>
+           做最快乐的自己</p>
+    </div>
+
+    <script>
+        let flameSize = 1;
+        let pressTimer;
+        const candleScene = document.getElementById('candle-scene');
+        const slides = document.querySelectorAll('.slide');
+        const finalScene = document.getElementById('final-scene');
+        let currentSlide = 0;
+
+        // 交互逻辑
+        function startExtinguish() {
+            pressTimer = setInterval(() => {
+                flameSize -= 0.04;
+                if (flameSize <= 0) {
+                    clearInterval(pressTimer);
+                    startStory();
+                } else {
+                    document.documentElement.style.setProperty('--flame-size', flameSize);
+                    document.documentElement.style.setProperty('--opacity', flameSize);
+                }
+            }, 50);
+        }
+
+        function stopExtinguish() {
+            clearInterval(pressTimer);
+            if (flameSize > 0) {
+                flameSize = 1;
+                document.documentElement.style.setProperty('--flame-size', 1);
+                document.documentElement.style.setProperty('--opacity', 1);
+            }
+        }
+
+        function startStory() {
+            candleScene.style.opacity = '0';
+            setTimeout(() => {
+                candleScene.style.display = 'none';
+                showNextSlide();
+            }, 1500);
+        }
+
+        function showNextSlide() {
+            if (currentSlide < slides.length) {
+                const el = slides[currentSlide];
+                el.classList.add('active');
+                
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    setTimeout(() => {
+                        el.classList.remove('active');
+                        currentSlide++;
+                        showNextSlide();
+                    }, 1500);
+                }, 4000); // 每张图停留4秒
+            } else {
+                finalScene.style.display = 'flex';
+                finalScene.style.animation = 'fadeIn 2s forwards';
+            }
+        }
+
+        // 绑定事件
+        const interactArea = window;
+        interactArea.addEventListener('mousedown', startExtinguish);
+        interactArea.addEventListener('mouseup', stopExtinguish);
+        interactArea.addEventListener('touchstart', (e) => { e.preventDefault(); startExtinguish(); });
+        interactArea.addEventListener('touchend', stopExtinguish);
+    </script>
+</body>
+</html>
